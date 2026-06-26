@@ -1,0 +1,9 @@
+# Claude Code - Don't commit session-specific files
+.claude/memory/
+.claude/transcripts/
+.claude/*.db
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
