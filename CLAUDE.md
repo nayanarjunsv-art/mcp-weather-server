@@ -4,7 +4,133 @@ This file contains always-on rules that apply to **all** work in this project. T
 
 ## Project Context
 
-This is a training/educational repository. The focus is on learning and demonstration rather than production deployment.
+This is a training/educational repository for learning MCP (Model Context Protocol) server development. The focus is on learning and demonstration rather than production deployment.
+
+**Main Component:** `server.py` - A simple MCP server built with FastMCP that demonstrates:
+- **Tools:** Callable functions (e.g., `add` for adding numbers)
+- **Resources:** Static data accessed via URIs (e.g., `docs://hello`)
+- **Prompts:** Reusable prompt templates (e.g., `summarize_prompt`)
+
+**Python Version:** 3.14.5
+
+## Common Development Commands
+
+```bash
+# Activate virtual environment
+source .venv/bin/activate   # Linux/Mac
+.venv\Scripts\activate     # Windows
+
+# Run the MCP server (for development/testing)
+python server.py
+
+# Install/update dependencies
+pip install mcp fastmcp
+
+# List installed packages
+pip list
+
+# Verify MCP server is working (should see server startup logs)
+python server.py
+# Press Ctrl+C to stop the server
+```
+
+## MCP Server Architecture
+
+The `server.py` file demonstrates the three core MCP concepts:
+
+### **Tools** (`@mcp.tool()`)
+Callable functions that clients can invoke. Example: `add(a, b)` returns the sum.
+- Add new tools by defining functions with the `@mcp.tool()` decorator
+- Tools should have type hints and docstrings
+- Parameters are automatically validated and serialized
+
+### **Resources** (`@mcp.resource()`)
+Static or dynamic data accessed via URI patterns. Example: `docs://hello` returns a string.
+- The decorator takes a URI pattern as an argument
+- Clients request data by URI, the function returns the content
+- Use for files, documents, or any data accessible by identifier
+
+### **Prompts** (`@mcp.prompt()`)
+Reusable prompt templates that clients can use. Example: `summarize_prompt(text)` generates a summarization prompt.
+- Define prompt templates with parameters
+- Returns formatted prompt strings that clients can use directly
+- Useful for standardizing common prompt patterns
+
+### Adding New Features
+
+Follow this pattern when extending the server:
+
+```python
+# New tool - add function with decorator
+@mcp.tool()
+def my_tool(param: type) -> return_type:
+    """Description shown to clients"""
+    # implementation
+    return result
+
+# New resource - add function with URI pattern
+@mcp.resource("custom://path")
+def my_resource() -> str:
+    """Description of the resource"""
+    return "resource content"
+
+# New prompt - add function with decorator
+@mcp.prompt()
+def my_prompt(variable: str) -> str:
+    """Description of the prompt"""
+    return f"Template with {variable}"
+```
+
+## MCP Client Connection
+
+To connect this server to an MCP client (like Claude Code):
+
+1. **Via Claude Code settings** (recommended for development):
+   - Add to `settings.json` under `mcpServers`:
+   ```json
+   {
+     "mcpServers": {
+       "demo-server": {
+         "command": ".venv/Scripts/python.exe",
+         "args": ["server.py"],
+         "cwd": "C:/Users/NAYANA ARJUN/NAYANA ARJUN/AI Training/mandatory course"
+       }
+     }
+   }
+   ```
+
+2. **Via stdio** (for testing):
+   - The server communicates via stdio by default
+   - Test by sending JSON-RPC messages to stdin
+   - Useful for automated testing
+
+## Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| `ModuleNotFoundError: No module named 'mcp'` | Activate venv and run `pip install mcp fastmcp` |
+| Server doesn't respond | Check Claude Code MCP logs for connection errors |
+| Python version mismatch | Ensure using Python 3.14.5 in `.venv` |
+| Path issues in settings.json | Use forward slashes `/` in Windows paths |
+
+## Project Skills
+
+This project includes a custom **code-review skill** at `.claude/skills/code-review/`:
+- **When to use:** `/code-review` - performs systematic code review using the checklist
+- **What it checks:** Bugs, security, performance, error handling, style, tests, documentation
+- **Allowed tools:** Read, Bash (read-only operations for review)
+
+## Testing MCP Functionality
+
+When working on MCP features:
+
+1. **Add a new tool** - After defining with `@mcp.tool()`, restart the server and the tool will be available to connected clients
+
+2. **Add a new resource** - Define with `@mcp.resource("uri://pattern")`, then clients can fetch via that URI
+
+3. **Add a new prompt** - Define with `@mcp.prompt()`, then clients can invoke the prompt template
+
+4. **Verify changes** - Use Claude Code's MCP integration to test new tools/resources/prompts interactively
 
 ## Always-On Rules
 
