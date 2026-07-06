@@ -9,6 +9,9 @@ def add(a: int, b: int) -> int:
     return a + b
 
 
+# Live weather tool - fetches real-time weather data from wttr.in API
+# Returns formatted weather string with temperature and conditions
+# Example: "London: +20°C Sunny"
 @mcp.tool()
 def get_weather(location: str) -> str:
     """Get current weather for a location using wttr.in"""
